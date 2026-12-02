@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import DepartureBoard from '../../components/DepartureBoard.astro';
+import { featuredStation } from '../../config';
+
+export const prerender = false;
+
+const { stationId } = Astro.params;
+if (!stationId || !/^[0-9]{1,12}$/.test(stationId)) {
+  return new Response('Nieprawidłowy identyfikator stacji.', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
+const requestedName = Astro.url.searchParams.get('name')?.trim();
+const name = requestedName && requestedName.length <= 80 && !/[\u0000-\u001f\u007f-\u009f]/.test(requestedName)
+  ? requestedName
+  : undefined;
+const stationName = stationId === featuredStation.id ? featuredStation.name : (name ?? `Stacja ${stationId}`);
+const invocationUrl = new URL(`/odjazdy/${stationId}/`, Astro.site);
+if (name && stationId !== featuredStation.id) invocationUrl.searchParams.set('name', name);
+---
+
+<Base title={`Odjazdy · ${stationName}`} noindex appClipInvocationUrl={invocationUrl}>
+  <Nav tone="light" />
+  <main class="wrap station-departures" id="tresc">
+    <h1>Odjazdy</h1>
+    <DepartureBoard {stationId} {stationName} />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .station-departures {
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+    padding-block: clamp(32px, 8vw, 88px);
+  }
+</style>

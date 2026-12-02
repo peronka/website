@@ -1,0 +1,7 @@
+---
+import { featuredStation } from '../../config';
+
+export const prerender = false;
+
+return Astro.redirect(`/odjazdy/${featuredStation.id}/`, 302);
+---

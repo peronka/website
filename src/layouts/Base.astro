@@ -9,16 +9,25 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  appClipInvocationUrl?: URL;
 }
 
 const en = isEnglish(Astro.url.pathname);
 const defaultDescription = en
   ? 'Live train departures, arrivals, platforms and delays across Poland, using official PKP PLK data. Free, with no account needed.'
   : site.description;
-const { title, description = defaultDescription, noindex = false } = Astro.props;
+const { title, description = defaultDescription, noindex = false, appClipInvocationUrl } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${en ? 'Live train departures and delays' : site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
+const smartAppBanner = [
+  `app-id=${site.appStoreId}`,
+  ...(appClipInvocationUrl ? [
+    `app-argument=${appClipInvocationUrl.href}`,
+    `app-clip-bundle-id=${site.appClipBundleId}`,
+    'app-clip-display=card',
+  ] : []),
+].join(', ');
 ---
 
 <!doctype html>
@@ -38,7 +47,7 @@ const ogImage = new URL('/og.png', Astro.site);
     )}
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0b1a40" />
-    <meta name="apple-itunes-app" content={`app-id=${site.appStoreId}`} />
+    <meta name="apple-itunes-app" content={smartAppBanner} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

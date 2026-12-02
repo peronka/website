@@ -1,16 +1,22 @@
 ---
 import { isEnglish } from '../lib/i18n';
 import { RefreshCw } from '@lucide/astro';
+import { featuredStation, site } from '../config';
+
+interface Props {
+  stationId?: string;
+  stationName?: string;
+}
 
 const en = isEnglish(Astro.url.pathname);
-import { site } from '../config';
+const { stationId = featuredStation.id, stationName = featuredStation.name } = Astro.props;
 ---
 
-<section class="board-wrap" aria-labelledby="departure-station" data-departure-board={site.apiBase}>
+<section class="board-wrap" aria-labelledby="departure-station" data-departure-board={site.apiBase} data-station-id={stationId}>
   <div class="board">
     <header class="board__head">
       <div>
-        <h2 class="board__station" id="departure-station">Warszawa Centralna</h2>
+        <h2 class="board__station" id="departure-station">{stationName}</h2>
         <p class="board__kind">{en ? 'Next departures' : 'Najbliższe odjazdy'}</p>
       </div>
       <span class="board__live mono" data-live hidden><span class="live-dot" aria-hidden="true"></span>{en ? 'Live' : 'Na żywo'}</span>
@@ -74,7 +80,8 @@ import { site } from '../config';
   if (board) startBoard(board);
 
   function startBoard(board: HTMLElement) {
-    const url = `${board.dataset.departureBoard?.replace(/\/+$/, '')}/api/operations?station=33605`;
+    const url = new URL(`${board.dataset.departureBoard?.replace(/\/+$/, '')}/api/operations`);
+    url.searchParams.set('station', board.dataset.stationId!);
     const list = board.querySelector<HTMLUListElement>('[data-rows]')!;
     const template = board.querySelector<HTMLTemplateElement>('[data-row]')!;
     const message = board.querySelector<HTMLElement>('[data-message]')!;

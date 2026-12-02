@@ -3,6 +3,8 @@
 const appStoreId = '6779992047';
 const androidVersion = '0.5.1';
 
+export const featuredStation = { id: '33605', name: 'Warszawa Centralna' } as const;
+
 export const site = {
   name: 'Peronka',
   tagline: 'Odjazdy i opóźnienia na żywo',
@@ -10,6 +12,7 @@ export const site = {
     'Odjazdy, przyjazdy, perony i opóźnienia pociągów ze stacji w całej Polsce — na żywo, z oficjalnych danych PKP PLK. Bez konta, za darmo.',
   // Drives the Safari Smart App Banner (apple-itunes-app meta in Base.astro).
   appStoreId,
+  appClipBundleId: 'pl.peronka.app.Clip',
   appStoreUrl: `https://apps.apple.com/pl/app/peronka/id${appStoreId}`,
   androidVersion,
   androidDownloadUrl: `https://github.com/peronka/website/releases/download/android-v${androidVersion}/peronka-${androidVersion}.apk`,
