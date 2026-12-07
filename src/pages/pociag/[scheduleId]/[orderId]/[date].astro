@@ -1,0 +1,71 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import Nav from '../../../../components/Nav.astro';
+import Footer from '../../../../components/Footer.astro';
+import TrainRoute from '../../../../components/TrainRoute.astro';
+import { site } from '../../../../config';
+import {
+  isMissingRun,
+  isOperatingDate,
+  isPastRun,
+  isRouteDetail,
+  isTrainId,
+  readHints,
+  shareDescription,
+  shareTitle,
+  trainApiUrl,
+  trainPath,
+  unavailableMessage,
+  type RouteDetail,
+} from '../../../../lib/train';
+
+export const prerender = false;
+
+const { scheduleId, orderId, date } = Astro.params;
+if (!isTrainId(scheduleId) || !isTrainId(orderId) || !isOperatingDate(date)) {
+  return new Response('Nieprawidłowy link do pociągu.', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
+const hints = readHints(Astro.url.searchParams);
+let unavailable = isPastRun(date);
+
+// Link previews need the route in the HTML; the board itself loads on the client.
+let route: RouteDetail | undefined;
+if (!unavailable) {
+  try {
+    const response = await fetch(trainApiUrl(site.apiBase, scheduleId, orderId, date), {
+      signal: AbortSignal.timeout(3_000),
+    });
+    unavailable = isMissingRun(response.status);
+    const body: unknown = response.ok ? await response.json() : undefined;
+    if (isRouteDetail(body)) route = body;
+  } catch {
+    // Timeout or network error: fall back to the hints below.
+  }
+}
+
+const description = unavailable ? unavailableMessage : shareDescription(route, hints);
+// Messengers fetch og:url, so it keeps the hints; canonical stays without them.
+const pageUrl = new URL(trainPath(scheduleId, orderId, date, hints), Astro.site);
+---
+
+<Base title={shareTitle(route, hints)} {description} noindex ogUrl={pageUrl} appArgument={pageUrl}>
+  <Nav tone="light" />
+  <main class="wrap train-page" id="tresc">
+    <h1>Pociąg</h1>
+    <TrainRoute {scheduleId} {orderId} {date} {hints} {unavailable} />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .train-page {
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+    padding-block: clamp(32px, 8vw, 88px);
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+import { RefreshCw } from '@lucide/astro';
+import { site } from '../config';
+import { unavailableMessage, type TrainHints } from '../lib/train';
+import '../styles/board.css';
+
+interface Props {
+  scheduleId: string;
+  orderId: string;
+  date: string;
+  hints: TrainHints;
+  // A past run, or one the API reported as unknown.
+  unavailable: boolean;
+}
+
+const { scheduleId, orderId, date, hints, unavailable } = Astro.props;
+---
+
+<section
+  class="board-wrap"
+  aria-labelledby="train-title"
+  data-train-route={site.apiBase}
+  data-schedule-id={scheduleId}
+  data-order-id={orderId}
+  data-date={date}
+  data-hints={JSON.stringify(hints)}
+  data-unavailable={unavailable ? '' : undefined}
+>
+  <div class="board">
+    <header class="board__head">
+      <div class="board__title">
+        <h2 class="board__station" id="train-title" data-title>{hints.number ?? 'Pociąg'}</h2>
+        <p class="board__kind" data-details>{hints.direction && `→ ${hints.direction}`}</p>
+      </div>
+      <span class="board__live mono" data-live hidden><span class="live-dot" aria-hidden="true"></span>Na żywo</span>
+    </header>
+    <div class="train__summary" data-summary aria-live="polite" hidden>
+      <p class="train__stop" data-stop-summary hidden></p>
+      <p class="board__pill train__report" data-report></p>
+      <p class="train__forecast" data-forecast hidden></p>
+    </div>
+    <p class="board__message" data-message role="status">
+      {unavailable ? unavailableMessage : 'Włącz JavaScript, aby zobaczyć trasę pociągu.'}
+    </p>
+    <ol class="board__body" data-stops aria-label="Przystanki" hidden></ol>
+  </div>
+  <p class="board-caption mono">
+    <RefreshCw size={14} aria-hidden="true" />
+    <span><span data-caption role="status">Dane PKP PLK</span><span data-checked></span></span>
+  </p>
+  <template data-stop>
+    <li class="board__row">
+      <div class="board__time mono">
+        <time data-time></time>
+        <span class="board__planned" data-planned hidden>
+          <span class="sr-only">Planowo </span><s data-planned-time></s>
+        </span>
+      </div>
+      <span class="board__direction" data-name></span>
+      <span class="board__pill board__pill--late" data-delay hidden></span>
+    </li>
+  </template>
+</section>
+
+<script>
+  import {
+    checkedAt,
+    delayReport,
+    highlightedStop,
+    isMissingRun,
+    isRouteDetail,
+    stopSummary,
+    trainApiUrl,
+    trainDetails,
+    trainLabel,
+    unavailableMessage,
+    type RouteDetail,
+    type TrainHints,
+  } from '../lib/train';
+
+  const refreshMs = 60_000;
+  const firstRetryMs = 15_000;
+  const section = document.querySelector<HTMLElement>('[data-train-route]');
+
+  if (section && !('unavailable' in section.dataset)) startRoute(section);
+
+  function startRoute(section: HTMLElement) {
+    const { trainRoute: apiBase = '', scheduleId = '', orderId = '', date = '' } = section.dataset;
+    const hints: TrainHints = JSON.parse(section.dataset.hints ?? '{}');
+    const url = trainApiUrl(apiBase, scheduleId, orderId, date);
+    const find = <T extends HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
+    const title = find('[data-title]');
+    const details = find('[data-details]');
+    const live = find('[data-live]');
+    const summary = find('[data-summary]');
+    const stopLine = find('[data-stop-summary]');
+    const report = find('[data-report]');
+    const forecast = find('[data-forecast]');
+    const message = find('[data-message]');
+    const list = find<HTMLOListElement>('[data-stops]');
+    const template = find<HTMLTemplateElement>('[data-stop]');
+    const caption = find('[data-caption]');
+    const checked = find('[data-checked]');
+    let route: RouteDetail | undefined;
+    let pending = false;
+    let stopped = false;
+    let retryMs = firstRetryMs;
+    let timer: number | undefined;
+
+    function showMessage(text: string) {
+      message.textContent = text;
+      message.hidden = false;
+      list.hidden = summary.hidden = live.hidden = true;
+    }
+
+    function setCaption(text: string) {
+      if (caption.textContent !== text) caption.textContent = text;
+    }
+
+    // A failed refresh keeps the last route on screen, aged by delayReport.
+    function renderFailure(pkpDown: boolean) {
+      if (route) {
+        render(route);
+        live.hidden = true;
+        report.classList.remove('board__pill--ok');
+        setCaption(pkpDown ? 'PKP nie odpowiada · dane sprzed chwili' : 'Dane sprzed utraty połączenia');
+        return;
+      }
+      showMessage(pkpDown
+        ? 'PKP nie odpowiada. Spróbujemy ponownie za chwilę.'
+        : 'Nie udało się wczytać pociągu. Spróbujemy ponownie za chwilę.');
+      setCaption(pkpDown ? 'Brak odpowiedzi z PKP PLK' : 'Brak połączenia z serwerem');
+    }
+
+    function render(route: RouteDetail) {
+      title.textContent = trainLabel(route, hints) ?? 'Pociąg';
+      details.textContent = trainDetails(route, hints);
+
+      const highlighted = highlightedStop(route, hints.stationId);
+      list.replaceChildren(...route.stops.map((stop) => {
+        const row = template.content.cloneNode(true) as DocumentFragment;
+        const item = row.querySelector('li')!;
+        const time = row.querySelector<HTMLTimeElement>('[data-time]')!;
+        const late = stop.delayMin > 0 && Boolean(stop.actualTime);
+        time.textContent = (late ? stop.actualTime : stop.plannedTime) ?? '—';
+        time.classList.toggle('board__time--late', late);
+        if (late && stop.plannedTime) {
+          row.querySelector<HTMLElement>('[data-planned]')!.hidden = false;
+          row.querySelector<HTMLElement>('[data-planned-time]')!.textContent = stop.plannedTime;
+        }
+        row.querySelector<HTMLElement>('[data-name]')!.textContent = stop.name;
+        if (late) {
+          const delay = row.querySelector<HTMLElement>('[data-delay]')!;
+          delay.textContent = `+${stop.delayMin} min`;
+          delay.hidden = false;
+        }
+        if (stop === highlighted) {
+          item.classList.add('train__row--selected');
+          item.setAttribute('aria-current', 'location');
+        }
+        return row;
+      }));
+
+      stopLine.textContent = stopSummary(route, hints.stationId) ?? '';
+      stopLine.hidden = !stopLine.textContent;
+
+      const status = delayReport(route);
+      report.textContent = status.text;
+      report.classList.toggle('board__pill--late', status.late);
+      report.classList.toggle('board__pill--ok', status.live && !status.late);
+      forecast.textContent = status.forecast ?? '';
+      forecast.hidden = !status.forecast;
+      live.hidden = !status.live;
+      summary.hidden = false;
+      list.hidden = route.stops.length === 0;
+      message.hidden = !list.hidden;
+      message.textContent = 'Brak przystanków dla tego kursu.';
+
+      setCaption('Dane PKP PLK');
+      const time = checkedAt(route);
+      checked.textContent = time ? ` · sprawdzono o ${time}` : '';
+    }
+
+    function schedule(delayMs: number) {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, delayMs);
+    }
+
+    // Hidden tabs skip refreshes; visibilitychange resumes them.
+    async function refresh() {
+      if (pending || stopped || document.hidden) return;
+      window.clearTimeout(timer);
+      pending = true;
+      let nextMs = refreshMs;
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12_000) });
+        if (isMissingRun(response.status)) {
+          stop();
+          showMessage(unavailableMessage);
+          setCaption('Dane PKP PLK');
+          checked.textContent = '';
+          return;
+        }
+        const body: unknown = response.ok ? await response.json() : undefined;
+        if (!isRouteDetail(body)) {
+          renderFailure(response.headers.get('X-PKP-Status') === 'down');
+          nextMs = retryMs;
+        } else {
+          route = body;
+          render(route);
+        }
+      } catch {
+        renderFailure(false);
+        nextMs = retryMs;
+      } finally {
+        pending = false;
+        retryMs = nextMs === refreshMs ? firstRetryMs : Math.min(retryMs * 2, refreshMs);
+        if (!stopped) schedule(nextMs);
+      }
+    }
+
+    function stop() {
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    }
+
+    message.textContent = 'Pobieramy trasę pociągu…';
+    void refresh();
+    document.addEventListener('visibilitychange', refresh);
+  }
+</script>
+
+<style>
+  .board__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .train__summary {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .train__stop {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .train__forecast {
+    font-size: 0.875rem;
+    color: var(--mist);
+  }
+
+  .board__row {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    padding: 12px 24px;
+  }
+
+  .train__row--selected {
+    background: rgb(251 191 36 / 0.12);
+    box-shadow: inset 4px 0 0 var(--amber-bright);
+  }
+
+  .board__time {
+    font-size: 1.125rem;
+  }
+
+  .board__direction {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .train__report {
+    justify-self: start;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .board__head,
+    .train__summary,
+    .board__row {
+      padding: 12px 16px;
+    }
+
+    .board__station {
+      font-size: 1rem;
+    }
+
+    .board__row {
+      grid-template-columns: 50px minmax(0, 1fr) auto;
+      gap: 4px 10px;
+    }
+
+    .board__time { font-size: 1rem; }
+    .board__direction { font-size: 0.9375rem; }
+  }
+</style>
