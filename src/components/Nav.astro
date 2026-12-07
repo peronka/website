@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { Menu, X } from '@lucide/astro';
 import icon from '../assets/brand/icon.png';
 import StoreButton from './StoreButton.astro';
+import SocialLinks from './SocialLinks.astro';
 import { isEnglish, localizedPath, alternatePage } from '../lib/i18n';
 import { nav } from '../config';
 
@@ -28,6 +29,7 @@ const links = nav.map(item => ({ href: localizedPath(item.href, en), label: en ?
     </nav>
 
     <div class="nav__cta">
+      <SocialLinks variant="icons" />
       <StoreButton size="small" tone={tone === 'dark' ? 'light' : 'dark'} />
     </div>
 
@@ -38,6 +40,7 @@ const links = nav.map(item => ({ href: localizedPath(item.href, en), label: en ?
       </summary>
       <div class="nav__panel">
         {links.map((item) => <a class="nav__panel-link" href={item.href}>{item.label}</a>)}
+        <SocialLinks variant="list" class="nav__panel-social" />
         <StoreButton tone="dark" />
       </div>
     </details>
@@ -160,6 +163,12 @@ const links = nav.map(item => ({ href: localizedPath(item.href, en), label: en ?
   .nav--dark .languages a[aria-current] { background: var(--white); color: var(--night); }
   .languages a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+  .nav__cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .nav__menu {
     display: none;
   }
@@ -230,6 +239,11 @@ const links = nav.map(item => ({ href: localizedPath(item.href, en), label: en ?
 
     .nav__panel-link:hover {
       background: var(--paper);
+    }
+
+    .nav__panel :global(.nav__panel-social) {
+      padding-top: 4px;
+      border-top: 1px solid var(--line);
     }
 
     .nav__panel :global(.store) {

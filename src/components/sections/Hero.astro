@@ -4,6 +4,7 @@ import { ArrowDown } from '@lucide/astro';
 import Nav from '../Nav.astro';
 import StoreButton from '../StoreButton.astro';
 import NotifyForm from '../NotifyForm.astro';
+import SocialLinks from '../SocialLinks.astro';
 import DepartureBoard from '../DepartureBoard.astro';
 
 const en = isEnglish(Astro.url.pathname);
@@ -29,6 +30,10 @@ import { site } from '../../config';
       </div>
       <a class="hero__more" href="#aplikacja">{en ? 'See how it works' : 'Zobacz, jak działa'} <ArrowDown size={18} aria-hidden="true" /></a>
       <p class="hero__meta mono">{en ? 'Free · iPhone and Android · no account needed' : 'Bezpłatna · iPhone i Android · bez konta'}</p>
+      <div class="hero__social">
+        <span>{en ? 'Follow Peronka' : 'Obserwuj Peronkę'}</span>
+        <SocialLinks variant="brand" />
+      </div>
     </div>
     <div class="hero__board"><DepartureBoard /></div>
   </div>
@@ -107,6 +112,14 @@ import { site } from '../../config';
     gap: 8px;
     font-weight: 600;
     text-decoration: none;
+  }
+
+  .hero__social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-weight: 600;
   }
 
   .hero__more:hover {

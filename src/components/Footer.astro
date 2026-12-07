@@ -31,6 +31,13 @@ const columns = [
       { href: '/kontakt/', label: en ? 'Contact' : 'Kontakt' },
     ],
   },
+  {
+    title: en ? 'Follow us' : 'Obserwuj',
+    links: [
+      { href: site.social.instagram, label: 'Instagram', external: true },
+      { href: site.social.facebook, label: 'Facebook', external: true },
+    ],
+  },
 ];
 ---
 
@@ -51,7 +58,11 @@ const columns = [
             <ul>
               {c.links.map((l) => (
                 <li>
-                  <a href={localizedPath(l.href, en)}>{l.label}</a>
+                  {'external' in l && l.external ? (
+                    <a href={l.href} target="_blank" rel="noopener me">{l.label}</a>
+                  ) : (
+                    <a href={localizedPath(l.href, en)}>{l.label}</a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -79,8 +90,8 @@ const columns = [
 
   .footer__top {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(3, 200px);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) repeat(4, 168px);
+    gap: 48px;
   }
 
   .footer__brand {
