@@ -33,6 +33,10 @@ export const site = {
     feedback: 'kontakt@peronka.pl',
     privacy: 'kontakt@peronka.pl',
   },
+  social: {
+    instagram: 'https://www.instagram.com/peronka.pl/',
+    facebook: 'https://www.facebook.com/profile.php?id=61597327560529',
+  },
 } as const;
 
 // Mirrors backend/internal/status/types.go so the status page has a
