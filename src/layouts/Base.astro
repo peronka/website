@@ -10,18 +10,24 @@ interface Props {
   description?: string;
   noindex?: boolean;
   appClipInvocationUrl?: URL;
+  // Passed to the installed app without offering the App Clip.
+  appArgument?: URL;
+  // Defaults to the canonical URL; pages whose previews depend on the query pass it here.
+  ogUrl?: URL;
 }
 
 const en = isEnglish(Astro.url.pathname);
 const defaultDescription = en
   ? 'Live train departures, arrivals, platforms and delays across Poland, using official PKP PLK data. Free, with no account needed.'
   : site.description;
-const { title, description = defaultDescription, noindex = false, appClipInvocationUrl } = Astro.props;
+const { title, description = defaultDescription, noindex = false, appClipInvocationUrl, appArgument } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${en ? 'Live train departures and delays' : site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = Astro.props.ogUrl ?? canonical;
 const ogImage = new URL('/og.png', Astro.site);
 const smartAppBanner = [
   `app-id=${site.appStoreId}`,
+  ...(appArgument ? [`app-argument=${appArgument.href}`] : []),
   ...(appClipInvocationUrl ? [
     `app-argument=${appClipInvocationUrl.href}`,
     `app-clip-bundle-id=${site.appClipBundleId}`,
@@ -57,7 +63,7 @@ const smartAppBanner = [
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={ogUrl} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
