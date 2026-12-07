@@ -1,0 +1,117 @@
+/* Departure-board look shared by DepartureBoard and TrainRoute. Layout,
+   sizes and breakpoints that differ stay in the components' scoped styles. */
+
+.board-wrap {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.board {
+  overflow: hidden;
+  background: var(--navy);
+  border: 1px solid var(--line-dark);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.33);
+  color: var(--white);
+}
+
+.board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  background: var(--navy-2);
+}
+
+.board__station {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.board__kind {
+  font-size: 0.875rem;
+  color: var(--mist);
+}
+
+.board__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.board__body {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__message {
+  padding: 24px;
+  color: var(--mist);
+}
+
+.board__row {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.board__row + .board__row {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.board__time {
+  display: grid;
+  gap: 3px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.board__time--late {
+  color: var(--amber-bright);
+}
+
+.board__planned,
+.board__pill {
+  font-size: 0.75rem;
+}
+
+.board__planned {
+  color: var(--mist);
+}
+
+.board__direction {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.board__pill {
+  justify-self: end;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--mist);
+  font-weight: 700;
+}
+
+.board__pill--ok { background: rgb(22 163 74 / 0.18); color: #86efac; }
+.board__pill--late { background: rgb(245 158 11 / 0.18); color: #fcd34d; }
+
+.board-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-inline: 4px;
+  font-size: 0.8125rem;
+  color: var(--mist);
+}
+
+.board-caption svg {
+  flex: none;
+  align-self: center;
+}
