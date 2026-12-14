@@ -61,16 +61,16 @@ const laDetails = [
       <Image
         src={lockScreen}
         alt={en ? 'iPhone Lock Screen showing a Live Activity for a tracked train' : 'Ekran blokady iPhone\'a z Live Activity śledzonego pociągu'}
-        width={360}
-        densities={[1, 2]}
+        width={268}
+        densities={[1, 2, 3]}
         class="la__lock"
       />
       <div class="la__text">
         <h3 class="la__title">{en ? 'Follow your train without unlocking your phone' : 'Śledź pociąg bez odblokowywania telefonu'}</h3>
         <p class="la__body">
           {en
-            ? 'Choose a train to follow it on your Lock Screen all the way to your destination. See your progress, next stop, platform and any delays.'
-            : 'Wybierz pociąg, a Live Activity pokaże go na ekranie blokady aż do stacji docelowej: postęp trasy, najbliższą stację, peron i każde opóźnienie.'}
+            ? 'Pick a train and its Live Activity counts down on your Lock Screen to your station: platform, track, delay and where the train is on its route.'
+            : 'Wybierz pociąg, a Live Activity odliczy na ekranie blokady czas do Twojej stacji: peron, tor, opóźnienie i miejsce pociągu na trasie.'}
         </p>
         <LiveActivity />
         <ul class="la__details">
@@ -157,6 +157,10 @@ const laDetails = [
     justify-content: center;
   }
 
+  .la__lock {
+    justify-self: center;
+  }
+
   .la__text {
     display: grid;
     gap: 24px;
@@ -209,7 +213,7 @@ const laDetails = [
     }
 
     .la__lock {
-      width: min(300px, 80%);
+      width: min(224px, 60%);
     }
 
     .la__text {
