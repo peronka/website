@@ -1,7 +1,7 @@
 ---
 import { isEnglish } from '../../lib/i18n';
 import { Image } from 'astro:assets';
-import { Smartphone, Lock, RefreshCw } from '@lucide/astro';
+import { Smartphone, Lock, MapPin } from '@lucide/astro';
 import lockScreen from '../../assets/widgets/lock-screen.png';
 import WidgetSmall from '../widgets/WidgetSmall.astro';
 import WidgetMedium from '../widgets/WidgetMedium.astro';
@@ -20,8 +20,8 @@ const widgets = [
 
 const laDetails = [
   { icon: Smartphone, title: 'Dynamic Island', text: en ? 'iPhone 14 Pro and later' : 'iPhone 14 Pro i nowsze' },
-  { icon: Lock, title: en ? 'Lock Screen' : 'Ekran blokady', text: en ? 'iOS 16.1 and later' : 'iOS 16.1 i nowsze' },
-  { icon: RefreshCw, title: en ? 'Live updates' : 'Na bieżąco', text: en ? 'Platforms and delays update automatically' : 'Peron i opóźnienie aktualizują się same' },
+  { icon: Lock, title: en ? 'Lock Screen' : 'Ekran blokady', text: en ? 'iOS 26.2 and later' : 'iOS 26.2 i nowsze' },
+  { icon: MapPin, title: en ? 'To your station' : 'Do Twojej stacji', text: en ? 'Countdown, platform and track where you board' : 'Odliczanie, peron i tor tam, gdzie wsiadasz' },
 ];
 ---
 
