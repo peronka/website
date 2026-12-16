@@ -3,6 +3,8 @@ const pages = [
   ['/', '/en/'],
   ['/kontakt/', '/en/contact/'],
   ['/status/', '/en/status/'],
+  ['/partnerzy/', '/en/partners/'],
+  ['/wspolpraca-zgloszona/', '/en/partnership-received/'],
   ['/regulamin/', '/en/terms/'],
   ['/polityka-prywatnosci/', '/en/privacy/'],
   ['/zapisano/', '/en/signup-received/'],

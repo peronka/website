@@ -32,6 +32,7 @@ export const site = {
     bugs: 'kontakt@peronka.pl',
     feedback: 'kontakt@peronka.pl',
     privacy: 'kontakt@peronka.pl',
+    partners: 'kontakt@peronka.pl',
   },
   social: {
     instagram: 'https://www.instagram.com/peronka.pl/',
@@ -53,5 +54,6 @@ export const nav = [
   { href: '/#aplikacja', label: 'Aplikacja', english: 'App' },
   { href: '/#widzety', label: 'Widżety', english: 'Widgets' },
   { href: '/#dane', label: 'Dane', english: 'Data' },
+  { href: '/partnerzy/', label: 'Partnerzy', english: 'Partners' },
   { href: '/status/', label: 'Status', english: 'Status' },
 ] as const;
