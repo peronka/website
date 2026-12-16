@@ -1,0 +1,315 @@
+---
+import { Handshake, Megaphone, Newspaper } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Footer from '../components/Footer.astro';
+import { isEnglish, localizedPath } from '../lib/i18n';
+
+const en = isEnglish(Astro.url.pathname);
+
+const ways = [
+  { icon: Handshake, title: en ? 'Partnerships' : 'Partnerstwa', text: en ? 'Integrations, data and joint projects around rail travel.' : 'Integracje, dane i wspólne projekty wokół podróży koleją.' },
+  { icon: Megaphone, title: en ? 'Sponsoring' : 'Sponsoring', text: en ? 'Support the development of Peronka and be visible to its users.' : 'Wesprzyj rozwój Peronki i bądź widoczny dla jej użytkowników.' },
+  { icon: Newspaper, title: en ? 'Media and advertising' : 'Media i reklama', text: en ? 'Press enquiries, collaborations and ad placements.' : 'Zapytania prasowe, współprace i emisje reklam.' },
+];
+
+const copy = en ? {
+  formTitle: 'Send an enquiry',
+  kind: 'Type of cooperation',
+  kinds: [['partner', 'Partnership'], ['sponsor', 'Sponsoring'], ['media', 'Media / advertising'], ['other', 'Other']],
+  name: 'Your name',
+  organization: 'Company or organisation (optional)',
+  email: 'Email address',
+  message: 'Message',
+  placeholder: 'Tell us what you have in mind.',
+  consent: 'I agree to the processing of my data to handle this enquiry.',
+  button: 'Send enquiry',
+  sending: 'Sending…',
+  error: 'We couldn’t send your enquiry. Please try again shortly.',
+  success: 'Thank you! The Peronka team has received your message.',
+  website: 'Website',
+  privacy: 'Privacy policy',
+} : {
+  formTitle: 'Wyślij zgłoszenie',
+  kind: 'Rodzaj współpracy',
+  kinds: [['partner', 'Partnerstwo'], ['sponsor', 'Sponsoring'], ['media', 'Media / reklama'], ['other', 'Inne']],
+  name: 'Imię i nazwisko',
+  organization: 'Firma lub organizacja (opcjonalnie)',
+  email: 'Adres e-mail',
+  message: 'Wiadomość',
+  placeholder: 'Napisz, co masz na myśli.',
+  consent: 'Zgadzam się na przetwarzanie moich danych w celu obsługi tego zgłoszenia.',
+  button: 'Wyślij zgłoszenie',
+  sending: 'Wysyłam…',
+  error: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.',
+  success: 'Dziękujemy! Twoja wiadomość trafiła do zespołu Peronki.',
+  website: 'Strona internetowa',
+  privacy: 'Polityka prywatności',
+};
+const action = en ? '/api/wspolpraca/?lang=en' : '/api/wspolpraca/';
+---
+
+<Base title={en ? 'Partners & sponsors' : 'Partnerzy i sponsorzy'} description={en ? 'Partner with Peronka or become a sponsor. Send us an enquiry.' : 'Zostań partnerem lub sponsorem Peronki. Wyślij nam zgłoszenie.'}>
+  <Nav tone="light" />
+  <main>
+    <PageHeader
+      kicker={en ? 'Partners & sponsors' : 'Partnerzy i sponsorzy'}
+      title={en ? 'Let’s work together' : 'Porozmawiajmy o współpracy'}
+      intro={en ? 'Want to partner with Peronka or support it as a sponsor? Fill in the form and we’ll get back to you by email.' : 'Chcesz współpracować z Peronką albo ją wesprzeć jako sponsor? Wypełnij formularz — odpowiemy mailowo.'}
+    />
+
+    <div class="wrap partners">
+      <ul class="ways">
+        {
+          ways.map((w) => (
+            <li class="way">
+              <span class="way__icon"><w.icon size={24} aria-hidden="true" /></span>
+              <h2 class="way__title">{w.title}</h2>
+              <p class="way__text">{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <section class="enquiry" aria-labelledby="enquiry-title">
+        <h2 id="enquiry-title" class="enquiry__title">{copy.formTitle}</h2>
+        <form class="form" action={action} method="post" data-success={copy.success} data-sending={copy.sending} data-error={copy.error}>
+          <label class="field">
+            <span>{copy.kind}</span>
+            <select name="kind" required>
+              {copy.kinds.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </label>
+          <div class="grid">
+            <label class="field">
+              <span>{copy.name}</span>
+              <input type="text" name="name" required maxlength="120" autocomplete="name" />
+            </label>
+            <label class="field">
+              <span>{copy.organization}</span>
+              <input type="text" name="organization" maxlength="160" autocomplete="organization" />
+            </label>
+          </div>
+          <label class="field">
+            <span>{copy.email}</span>
+            <input type="email" name="email" required maxlength="254" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>{copy.message}</span>
+            <textarea name="message" required minlength="10" maxlength="4000" rows="6" placeholder={copy.placeholder}></textarea>
+          </label>
+          <div class="form__hp" aria-hidden="true">
+            <label>{copy.website} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <label class="consent">
+            <input type="checkbox" name="consent" value="1" required />
+            <span>{copy.consent} <a href={localizedPath('/polityka-prywatnosci/', en)}>{copy.privacy}</a></span>
+          </label>
+          <button class="form__button" type="submit">{copy.button}</button>
+          <p class="form__status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form')!;
+  const button = form.querySelector<HTMLButtonElement>('.form__button')!;
+  const status = form.querySelector<HTMLElement>('.form__status')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    form.dataset.state = 'sending';
+    status.textContent = form.dataset.sending!;
+
+    let error = form.dataset.error!;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (res.ok) {
+        form.dataset.state = 'done';
+        status.textContent = form.dataset.success!;
+        form.reset();
+        return;
+      }
+      const data: { error?: string } = await res.json().catch(() => ({}));
+      error = data.error ?? error;
+    } catch {
+      // Network failure: keep the generic message.
+    }
+    form.dataset.state = 'error';
+    status.textContent = error;
+    button.disabled = false;
+  });
+</script>
+
+<style>
+  .partners {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 96px;
+    padding-top: 72px;
+    padding-bottom: var(--section);
+  }
+
+  .ways {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .way {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .way:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .way__icon {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: #eef2f8;
+    color: var(--navy);
+  }
+
+  .way__title {
+    font-size: 1.3125rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .way__text {
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .enquiry__title {
+    margin-bottom: 24px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .form {
+    display: grid;
+    gap: 18px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .field {
+    display: grid;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 1px;
+  }
+
+  .consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .consent input {
+    margin-top: 3px;
+  }
+
+  .form__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__button {
+    justify-self: start;
+    padding: 14px 26px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--navy);
+    color: var(--white);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .form__button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .form__status {
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .form__status:empty {
+    display: none;
+  }
+
+  .form[data-state='error'] .form__status {
+    color: #b42318;
+  }
+
+  @media (max-width: 960px) {
+    .partners {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+      padding-top: 40px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
