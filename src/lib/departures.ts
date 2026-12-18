@@ -67,9 +67,18 @@ export function untilText(d: Departure, now: number, en: boolean): string {
   return `${en ? 'in' : 'za'} ${departsAt(d) - now} min`;
 }
 
-// The small widget's countdown, with the delay when there is one.
-export function countdown(d: Departure, now: number, en: boolean): string {
-  return d.delay > 0 ? `${untilText(d, now, en)} · +${d.delay} min` : untilText(d, now, en);
+// The small widget's next departure. A delayed train shows the expected time
+// with the planned one beside it; in its last minute it shows "Odjeżdża".
+export function smallView(d: Departure, now: number, en: boolean) {
+  const late = d.delay > 0;
+  const leaving = departsAt(d) - now <= 1;
+  return {
+    time: fmt(departsAt(d)),
+    planned: late ? fmt(d.planned) : '',
+    late,
+    now: leaving,
+    state: leaving ? (en ? 'Departing' : 'Odjeżdża') : late ? `+${d.delay} min` : untilText(d, now, en),
+  };
 }
 
 // Compact status for the medium widget's pill.
@@ -77,20 +86,6 @@ export function shortStatus(d: Departure, now: number, en: boolean): string {
   const { state } = view(d, now, en);
   if (state === 'late') return `+${d.delay}`;
   return state === 'in' ? (en ? 'arriving' : 'wjeżdża') : (en ? 'on time' : 'plan');
-}
-
-// Widget-sized station names: "Gdańsk Główny" → "Gdańsk Gł.".
-export function shortName(name: string): string {
-  return name.replace(/ Główny$/, ' Gł.').replace(/^Warszawa /, 'W-wa ');
-}
-
-export function disruptions(trains: readonly Departure[], en: boolean): string {
-  const n = trains.filter((d) => d.delay > 0).length;
-  if (n === 0) return en ? 'No disruptions' : 'Bez utrudnień';
-  if (en) return n === 1 ? '1 disruption' : `${n} disruptions`;
-  if (n === 1) return '1 utrudnienie';
-  const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
-  return `${n} ${few ? 'utrudnienia' : 'utrudnień'}`;
 }
 
 // What a row displays at a given moment.

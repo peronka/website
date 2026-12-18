@@ -32,10 +32,6 @@ export function highlight(el: HTMLElement, rgb: string) {
   );
 }
 
-export function spin(el: Element | null | undefined) {
-  el?.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 800, easing: 'ease-in-out' });
-}
-
 interface Identified {
   id: number;
 }
