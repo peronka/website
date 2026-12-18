@@ -25,7 +25,7 @@ const rows = initial.slice(0, 3).map((d) => ({ d, state: view(d, START, en).stat
             {d.train}
           </span>
           <span class="wmed__dest">{d.dest}</span>
-          <span class="wmed__platform mono">P{d.platform}</span>
+          <span class="wmed__platform mono">{`P${d.platform}·T${d.track}`}</span>
           <span class:list={['wmed__pill', `wmed__pill--${state}`]}>{shortStatus(d, START, en)}</span>
         </li>
       ))
@@ -54,7 +54,7 @@ const rows = initial.slice(0, 3).map((d) => ({ d, state: view(d, START, en).stat
         train.textContent = d.train;
         train.style.background = d.color;
         $('.wmed__dest').textContent = d.dest;
-        flip($('.wmed__platform'), `P${d.platform}`, animated);
+        flip($('.wmed__platform'), `P${d.platform}·T${d.track}`, animated);
         const pill = $('.wmed__pill');
         pill.classList.remove('wmed__pill--ok', 'wmed__pill--late', 'wmed__pill--in');
         pill.classList.add(`wmed__pill--${view(d, now, en).state}`);
@@ -160,7 +160,7 @@ const rows = initial.slice(0, 3).map((d) => ({ d, state: view(d, START, en).stat
 
   .wmed__platform {
     flex: none;
-    width: 22px;
+    width: 40px;
     font-size: 10.5px;
     color: var(--mist);
   }

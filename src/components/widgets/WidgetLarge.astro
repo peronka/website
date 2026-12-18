@@ -2,8 +2,8 @@
 import { isEnglish } from '../../lib/i18n';
 // Large home-screen widget: the station board. Drawn after the ui.pen export
 // it replaced; station-sim.ts keeps it in step with the other widget demos.
-import { RefreshCw, TrainFront } from '@lucide/astro';
-import { START, disruptions, fmt, initial, untilText, view } from '../../lib/departures';
+import { TrainFront } from '@lucide/astro';
+import { START, fmt, initial, untilText, view } from '../../lib/departures';
 
 const en = isEnglish(Astro.url.pathname);
 
@@ -15,7 +15,7 @@ const rows = initial.slice(0, 5).map((d) => ({ d, v: view(d, START, en) }));
     <span class="wlarge__icon"><TrainFront size={17} aria-hidden="true" /></span>
     <p class="wlarge__title">
       <strong>Warszawa Centralna</strong>
-      <span>{en ? 'Departures · default station' : 'Odjazdy · stacja domyślna'}</span>
+      <span>{en ? 'Departures' : 'Odjazdy'}</span>
     </p>
     <p class="wlarge__clock">
       <span class="wlarge__now mono">{fmt(START)}</span>
@@ -42,16 +42,11 @@ const rows = initial.slice(0, 5).map((d) => ({ d, v: view(d, START, en) }));
       ))
     }
   </ul>
-  <p class="wlarge__foot">
-    <RefreshCw size={12} aria-hidden="true" />
-    <span>{en ? 'Updated' : 'Zaktualizowano'} <span class="wlarge__updated">{fmt(START)}</span> · {en ? '63 departures / h' : '63 odjazdy / h'}</span>
-    <span class="wlarge__issues">{disruptions(initial.slice(0, 5), en)}</span>
-  </p>
 </div>
 
 <script>
-  import { disruptions, fmt, untilText, view } from '../../lib/departures';
-  import { AMBER, BLUE, flip, highlight, motionOk, shiftSlots, spin } from '../../lib/motion';
+  import { fmt, untilText, view } from '../../lib/departures';
+  import { AMBER, BLUE, flip, highlight, motionOk, shiftSlots } from '../../lib/motion';
   import { subscribe } from '../../lib/station-sim';
 
   const widget = document.querySelector<HTMLElement>('.wlarge');
@@ -63,9 +58,6 @@ const rows = initial.slice(0, 5).map((d) => ({ d, v: view(d, START, en) }));
 
     subscribe(widget, ({ now, trains, changes }) => {
       flip($('.wlarge__now'), fmt(now));
-      flip($('.wlarge__updated'), fmt(now));
-      flip($('.wlarge__issues'), disruptions(trains.slice(0, rows.length), en));
-      spin($('.wlarge__foot svg'));
       ids = shiftSlots(rows, ids, trains, (row, d, animated) => {
         const v = view(d, now, en);
         const cell = (selector: string) => row.querySelector<HTMLElement>(selector)!;
@@ -175,7 +167,7 @@ const rows = initial.slice(0, 5).map((d) => ({ d, v: view(d, START, en) }));
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 48px;
+    height: 54px;
   }
 
   .wlarge__row + .wlarge__row {
@@ -237,27 +229,6 @@ const rows = initial.slice(0, 5).map((d) => ({ d, v: view(d, START, en) }));
   .wlarge__pill--ok { background: #dcfce7; color: #15803d; }
   .wlarge__pill--late { background: #fef3c7; color: #b45309; }
   .wlarge__pill--in { background: #dbeafe; color: #1d4ed8; }
-
-  .wlarge__foot {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 11px;
-    border-radius: 11px;
-    background: var(--navy-2);
-    font-size: 10px;
-    color: var(--mist);
-  }
-
-  .wlarge__updated {
-    display: inline-block;
-  }
-
-  .wlarge__issues {
-    margin-left: auto;
-    font-weight: 600;
-    color: #fca5a5;
-  }
 
   @keyframes widget-pulse {
     50% { opacity: 0.35; }
