@@ -1,7 +1,6 @@
 // Site-wide settings. While appStoreUrl is empty (before launch) the hero and CTA
 // show the "Powiadom mnie" signup form instead of the App Store badge.
 const appStoreId = '6779992047';
-const androidVersion = '0.5.1';
 
 export const featuredStation = { id: '33605', name: 'Warszawa Centralna' } as const;
 
@@ -14,8 +13,6 @@ export const site = {
   appStoreId,
   appClipBundleId: 'pl.peronka.app.Clip',
   appStoreUrl: `https://apps.apple.com/pl/app/peronka/id${appStoreId}`,
-  androidVersion,
-  androidDownloadUrl: `https://github.com/peronka/website/releases/download/android-v${androidVersion}/peronka-${androidVersion}.apk`,
   // GA4 web stream; gtag.js loads only after consent in CookieConsent.astro.
   gaId: 'G-JH5GFFHNZ2',
   // Override with PUBLIC_STATUS_API_BASE (e.g. http://localhost:8080) to
