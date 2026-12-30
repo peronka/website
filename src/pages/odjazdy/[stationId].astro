@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import DepartureBoard from '../../components/DepartureBoard.astro';
-import { featuredStation } from '../../config';
+import { featuredStation, site } from '../../config';
+import { fetchStationName } from '../../lib/station';
 
 export const prerender = false;
 
@@ -16,19 +17,21 @@ if (!stationId || !/^[0-9]{1,12}$/.test(stationId)) {
 }
 
 const requestedName = Astro.url.searchParams.get('name')?.trim();
-const name = requestedName && requestedName.length <= 80 && !/[\u0000-\u001f\u007f-\u009f]/.test(requestedName)
+const nameHint = requestedName && requestedName.length <= 80 && !/[\u0000-\u001f\u007f-\u009f]/.test(requestedName)
   ? requestedName
   : undefined;
-const stationName = stationId === featuredStation.id ? featuredStation.name : (name ?? `Stacja ${stationId}`);
+const name = stationId === featuredStation.id
+  ? featuredStation.name
+  : (await fetchStationName(site.apiBase, stationId)) ?? nameHint;
 const invocationUrl = new URL(`/odjazdy/${stationId}/`, Astro.site);
 if (name && stationId !== featuredStation.id) invocationUrl.searchParams.set('name', name);
 ---
 
-<Base title={`Odjazdy · ${stationName}`} noindex appClipInvocationUrl={invocationUrl}>
+<Base title={name ? `Odjazdy · ${name}` : 'Odjazdy'} noindex appClipInvocationUrl={invocationUrl}>
   <Nav tone="light" />
   <main class="wrap station-departures" id="tresc">
     <h1>Odjazdy</h1>
-    <DepartureBoard {stationId} {stationName} />
+    <DepartureBoard {stationId} stationName={name ?? 'Wybrana stacja'} />
   </main>
   <Footer />
 </Base>
